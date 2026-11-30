@@ -223,9 +223,9 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
 
    return (
       <Div.column width="100%" gap={theme.styles.space} {...props}>
-         <Div.row width="100%" alignItems={alignTabs} gap={theme.styles.space} userSelect="none" zIndex={2}>
+         <Div.row width="100%" alignItems={alignTabs} gap={theme.styles.space} userSelect="none">
             <Div position="relative" className="react-better-html-no-scrollbar" overflowY="auto">
-               <Div.row position="relative" width="fit-content" gap={tabsGap}>
+               <Div.row position="relative" width="fit-content" gap={tabsGap} zIndex={2}>
                   {readyTabs.map((tab) => {
                      const selected = tab.id === selectedTabId;
 
