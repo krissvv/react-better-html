@@ -832,6 +832,20 @@ function Home() {
                   <Div.box width="fit-content" borderRadius={999} padding={theme.styles.gap / 2}>
                      <Tabs tabs={testTabs} name="test" style="bubble" borderRadius={999} />
                   </Div.box>
+
+                  <Div.box padding={theme.styles.gap / 2}>
+                     <Tabs
+                        tabs={[
+                           { id: "overview", label: "Overview", icon: "infoI" },
+                           { id: "search", label: "Search", icon: "magnifyingGlass" },
+                           { id: "filters", label: "Filters", icon: "filter" },
+                           { id: "fixed", label: "Fixed 120px", width: 120 },
+                        ]}
+                        name="fullWidthTabs"
+                        tabWidth="100%"
+                        style="bubble"
+                     />
+                  </Div.box>
                </Div.column>
             </Tabs.content>
 

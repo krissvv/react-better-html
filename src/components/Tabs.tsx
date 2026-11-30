@@ -36,6 +36,8 @@ export type Tab = {
    iconColor?: string;
    /** @default 16 */
    iconSize?: number;
+   /** Overrides the `tabWidth` prop of the Tabs component. `"100%"` makes the tab share the available horizontal space equally with the other `"100%"` tabs. @default Tabs `tabWidth` prop */
+   width?: React.CSSProperties["width"];
 };
 
 export type TabGroup = {
@@ -63,6 +65,8 @@ export type TabsProps = {
    rightElement?: React.ReactNode;
    /** Applied to all tabs. A tab's own `iconPosition` takes priority. @default "left" */
    iconPosition?: Tab["iconPosition"];
+   /** Applied to all tabs. A tab's own `width` takes priority. `"100%"` makes the tabs share the available horizontal space equally (with horizontal scroll if they don't fit). @default "fit-content" */
+   tabWidth?: Tab["width"];
    /** @default "flex-end" */
    alignTabs?: React.CSSProperties["alignItems"];
    onChange?: (tab: Tab["id"]) => void;
@@ -91,6 +95,7 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
       keepUrlHistory = true,
       rightElement,
       iconPosition = "left",
+      tabWidth,
       alignTabs = "flex-end",
       onChange,
       children,
@@ -110,6 +115,10 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
    const tabsGap = gap ?? (style === "box" || style === "bubble" ? theme.styles.gap / 2 : 0);
 
    const readyTabs = useMemo(() => tabs.filter((tab) => !tab.hidden), [tabs]);
+   const hasFullWidthTabs = useMemo(
+      () => readyTabs.some((tab) => (tab.width ?? tabWidth) === "100%"),
+      [readyTabs, tabWidth],
+   );
 
    const [selectedTabId, setSelectedTabId] = useState<Tab["id"]>(() => {
       const selectedTabId = readyTabs[0];
@@ -223,6 +232,23 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
       setLeftSpacing(left);
    }, [rerenderState, selectedTabId, readyTabs, tabsGap]);
 
+   useEffect(() => {
+      if (typeof ResizeObserver === "undefined") return;
+
+      const observer = new ResizeObserver(() => {
+         setRerenderState(Math.random());
+      });
+
+      for (const tab of readyTabs) {
+         const tabElement = tabsRef.current[tab.id];
+         if (tabElement) observer.observe(tabElement);
+      }
+
+      return () => {
+         observer.disconnect();
+      };
+   }, [readyTabs]);
+
    useImperativeHandle(ref, (): TabsRef => {
       return {
          selectedTab: selectedTabId,
@@ -235,8 +261,20 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
    return (
       <Div.column width="100%" gap={theme.styles.space} {...props}>
          <Div.row width="100%" alignItems={alignTabs} gap={theme.styles.space} userSelect="none">
-            <Div position="relative" className="react-better-html-no-scrollbar" overflowY="auto">
-               <Div.row position="relative" width="fit-content" gap={tabsGap} zIndex={2}>
+            <Div
+               position="relative"
+               className="react-better-html-no-scrollbar"
+               flex={hasFullWidthTabs ? 1 : undefined}
+               minWidth={hasFullWidthTabs ? 0 : undefined}
+               overflowY="auto"
+            >
+               <Div.row
+                  position="relative"
+                  width="fit-content"
+                  minWidth={hasFullWidthTabs ? "100%" : undefined}
+                  gap={tabsGap}
+                  zIndex={2}
+               >
                   {readyTabs.map((tab) => {
                      const selected = tab.id === selectedTabId;
                      const textColor = !selected
@@ -246,6 +284,8 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
                           : theme.colors.textPrimary;
                      const tabIconPosition = tab.iconPosition ?? iconPosition;
                      const iconSize = tab.iconSize ?? 16;
+                     const readyTabWidth = tab.width ?? tabWidth;
+                     const isFullWidth = readyTabWidth === "100%";
 
                      const iconComponent = tab.icon ? (
                         <Div.row height={iconSize} alignItems="center" justifyContent="center">
@@ -262,7 +302,10 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
                         <Div
                            className={`react-better-html-tabs-tab${selected ? " react-better-html-tabs-tab-selected" : ""}`}
                            position="relative"
-                           width="fit-content"
+                           flex={isFullWidth ? "1 1 0" : undefined}
+                           width={isFullWidth ? undefined : (readyTabWidth ?? "fit-content")}
+                           minWidth={isFullWidth ? "max-content" : undefined}
+                           flexShrink={isFullWidth ? undefined : 0}
                            backgroundColor={
                               style === "bubble"
                                  ? theme.colors.textPrimary + "00"
@@ -310,7 +353,7 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
                               />
                            )}
 
-                           <Div.row alignItems="center" gap={theme.styles.gap}>
+                           <Div.row alignItems="center" justifyContent="center" gap={theme.styles.gap}>
                               {tabIconPosition === "left" && iconComponent}
 
                               <Text

@@ -117,8 +117,12 @@ The component requires a `tabs` prop. Every tab is rendered with its `label` (or
 
 ## Common Props
 
-- **`tabs`** - array of tabs. Every tab has an `id`, an optional `label` and an optional `hidden` flag
+- **`tabs`** - array of tabs (see [Tab object](#tab-object))
 - **`style`** - `default`, `borderRadiusTop`, `box` or `bubble`
+- **`iconPosition`** - the icon position for all tabs - `left` or `right` (defaults to `left`). A tab's own `iconPosition` takes priority
+- **`tabWidth`** - the width for all tabs (defaults to `fit-content`). A tab's own `width` takes priority
+- **`alignTabs`** - the vertical alignment of the tabs and the `rightElement` (defaults to `flex-end`)
+- **`rightElement`** - an element rendered on the right side of the tabs row (e.g. a button)
 - **`accentColor`** - the color of the indicator and the selected tab (defaults to `primary`)
 - **`name`** - the name of the tab group. Required when there is more than one `<Tabs>` on the page
 - **`gap`** - the space between the tabs
@@ -126,6 +130,100 @@ The component requires a `tabs` prop. Every tab is rendered with its `label` (or
 - **`noBottomLine`** - hides the indicator line
 - **`onChange`** - called with the `id` of the newly selected tab (also called on mount)
 - All margin props (`margin`, `marginBottom`, ...)
+
+### Tab object
+
+- **`id`** - the unique identifier of the tab
+- **`label`** - the text of the tab (defaults to the `id`)
+- **`hidden`** - hides the tab
+- **`icon`** - the name of the icon of type [IconName](../types/icon-config#iconname)
+- **`iconPosition`** - whether to put the icon on the `left` or on the `right` side of the label (defaults to the `iconPosition` prop of `<Tabs>`)
+- **`iconColor`** - the color of the icon (defaults to the color of the label)
+- **`iconSize`** - the size of the icon (defaults to `16`)
+- **`width`** - the width of the tab (defaults to the `tabWidth` prop of `<Tabs>`)
+
+### Icons
+
+Every tab can have an icon next to its label. The icon follows the color of the label, so it changes together with the selected state.
+
+```jsx
+import { Tabs } from "react-better-html";
+
+function App() {
+   return (
+      <Tabs
+         // highlight-next-line
+         tabs={[
+            // highlight-start
+            { id: "search", label: "Search", icon: "magnifyingGlass" },
+            { id: "filters", label: "Filters", icon: "filter" },
+            { id: "info", label: "Info", icon: "infoI", iconPosition: "left" }
+         ]}
+         iconPosition="right"
+         // highlight-end
+      />
+   );
+}
+```
+
+The `iconPosition` prop of `<Tabs>` is applied to all tabs. A tab with its own `iconPosition` always uses it instead.
+
+### Tab width
+
+By default every tab is as wide as its content. The width can be set for all tabs with the `tabWidth` prop or for a single tab with the `width` field of the tab. A tab's own `width` always takes priority.
+
+<Tabs>
+   <TabItem value="fullWidth" label="Full Width" default>
+
+      ```jsx
+      import { Tabs } from "react-better-html";
+
+      function App() {
+         return (
+            <Tabs
+               tabs={[
+                  { id: "day", label: "Day" },
+                  { id: "week", label: "Week" },
+                  { id: "month", label: "Month" },
+                  { id: "year", label: "Year" },
+               ]}
+               // highlight-next-line
+               tabWidth="100%"
+            />
+         );
+      }
+      ```
+
+      The tabs share the available horizontal space equally - 4 tabs with `"100%"` width are 25% wide each.
+
+   </TabItem>
+
+   <TabItem value="mixed" label="Mixed" >
+
+      ```jsx
+      import { Tabs } from "react-better-html";
+
+      function App() {
+         return (
+            <Tabs
+               tabs={[
+                  { id: "overview", label: "Overview" },
+                  { id: "activity", label: "Activity" },
+                  // highlight-next-line
+                  { id: "settings", label: "Settings", width: 120 },
+               ]}
+               tabWidth="100%"
+            />
+         );
+      }
+      ```
+
+      The `settings` tab is always `120px` wide and the other tabs take the rest of the space.
+
+   </TabItem>
+</Tabs>
+
+A tab with `"100%"` width never gets smaller than its content. When the container is smaller than the tabs, the tabs row becomes horizontally scrollable.
 
 ### Hidden tabs
 
@@ -140,7 +238,7 @@ function App({ isAdmin }) {
          tabs={[
             { id: "overview", label: "Overview" },
             // highlight-next-line
-            { id: "admin", label: "Admin", hidden: !isAdmin },
+            { id: "admin", label: "Admin", hidden: !isAdmin }
          ]}
       />
    );
@@ -159,7 +257,6 @@ function App() {
       <Div.column gap={20}>
          // highlight-next-line
          <Tabs name="period" tabs={[{ id: "week" }, { id: "month" }]} />
-
          // highlight-next-line
          <Tabs.content tabsGroupName="period" tabId="week" isInitialTab>
             <Text>This week</Text>
