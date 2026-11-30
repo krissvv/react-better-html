@@ -52,6 +52,9 @@ export type TabsProps = {
    noBottomLine?: boolean;
    /** @default true */
    keepUrlHistory?: boolean;
+   rightElement?: React.ReactNode;
+   /** @default "flex-end" */
+   alignTabs?: React.CSSProperties["alignItems"];
    onChange?: (tab: Tab["id"]) => void;
    children?: React.ReactNode;
 } & ComponentMarginProps;
@@ -76,6 +79,8 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
       borderRadius,
       noBottomLine,
       keepUrlHistory = true,
+      rightElement,
+      alignTabs = "flex-end",
       onChange,
       children,
       ...props
@@ -218,107 +223,113 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
 
    return (
       <Div.column width="100%" gap={theme.styles.space} {...props}>
-         <Div position="relative" className="react-better-html-no-scrollbar" overflowY="auto">
-            <Div.row position="relative" width="fit-content" gap={tabsGap} userSelect="none" zIndex={2}>
-               {readyTabs.map((tab) => {
-                  const selected = tab.id === selectedTabId;
+         <Div.row width="100%" alignItems={alignTabs} gap={theme.styles.space} userSelect="none" zIndex={2}>
+            <Div position="relative" className="react-better-html-no-scrollbar" overflowY="auto">
+               <Div.row position="relative" width="fit-content" gap={tabsGap}>
+                  {readyTabs.map((tab) => {
+                     const selected = tab.id === selectedTabId;
 
-                  return (
-                     <Div
-                        className={`react-better-html-tabs-tab${selected ? " react-better-html-tabs-tab-selected" : ""}`}
-                        position="relative"
-                        width="fit-content"
-                        backgroundColor={
-                           style === "bubble"
-                              ? theme.colors.textPrimary + "00"
-                              : style === "box"
-                                ? selected
-                                   ? (accentColor ?? theme.colors.primary)
-                                   : theme.colors.backgroundContent
-                                : theme.colors.backgroundBase
-                        }
-                        backgroundColorHover={style === "bubble" ? theme.colors.textPrimary + "20" : undefined}
-                        borderRadius={readyBorderRadius ?? (style === "box" ? theme.styles.borderRadius : undefined)}
-                        borderTopLeftRadius={style === "borderRadiusTop" ? theme.styles.borderRadius : undefined}
-                        borderTopRightRadius={style === "borderRadiusTop" ? theme.styles.borderRadius : undefined}
-                        border={
-                           style === "box"
-                              ? `${theme.styles.borderWidth}px solid ${selected ? "transparent" : theme.colors.border}`
-                              : undefined
-                        }
-                        borderColorHover={style === "box" ? (accentColor ?? theme.colors.primary) : undefined}
-                        filterHover={style !== "box" ? filterHover().z1 : undefined}
-                        paddingInline={theme.styles.space}
-                        paddingBlock={theme.styles.gap}
-                        value={tab.id}
-                        cursor="pointer"
-                        isTabAccessed
-                        onClickWithValue={onClickTab}
-                        ref={(ref) => {
-                           if (ref) tabsRef.current[tab.id] = ref;
-                           else delete tabsRef.current[tab.id];
-                        }}
-                        key={tab.id}
-                     >
-                        {componentsState.tabs.tabsWithDots.includes(tab.id) && (
-                           <Div
-                              position="absolute"
-                              top={(theme.styles.space - tabDotSize) / 2}
-                              right={(theme.styles.space - tabDotSize) / 2}
-                              width={tabDotSize}
-                              height={tabDotSize}
-                              backgroundColor={style === "box" && selected ? theme.colors.base : theme.colors.primary}
-                              borderRadius={999}
-                              transition={theme.styles.transition}
-                           />
-                        )}
-
-                        <Text
-                           fontWeight={700}
-                           color={
-                              !selected
-                                 ? theme.colors.textSecondary
-                                 : style === "box" || style === "bubble"
-                                   ? theme.colors.base
-                                   : undefined
+                     return (
+                        <Div
+                           className={`react-better-html-tabs-tab${selected ? " react-better-html-tabs-tab-selected" : ""}`}
+                           position="relative"
+                           width="fit-content"
+                           backgroundColor={
+                              style === "bubble"
+                                 ? theme.colors.textPrimary + "00"
+                                 : style === "box"
+                                   ? selected
+                                      ? (accentColor ?? theme.colors.primary)
+                                      : theme.colors.backgroundContent
+                                   : theme.colors.backgroundBase
                            }
-                           transition={theme.styles.transition}
-                           whiteSpace="nowrap"
+                           backgroundColorHover={style === "bubble" ? theme.colors.textPrimary + "20" : undefined}
+                           borderRadius={readyBorderRadius ?? (style === "box" ? theme.styles.borderRadius : undefined)}
+                           borderTopLeftRadius={style === "borderRadiusTop" ? theme.styles.borderRadius : undefined}
+                           borderTopRightRadius={style === "borderRadiusTop" ? theme.styles.borderRadius : undefined}
+                           border={
+                              style === "box"
+                                 ? `${theme.styles.borderWidth}px solid ${selected ? "transparent" : theme.colors.border}`
+                                 : undefined
+                           }
+                           borderColorHover={style === "box" ? (accentColor ?? theme.colors.primary) : undefined}
+                           filterHover={style !== "box" ? filterHover().z1 : undefined}
+                           paddingInline={theme.styles.space}
+                           paddingBlock={theme.styles.gap}
+                           value={tab.id}
+                           cursor="pointer"
+                           isTabAccessed
+                           onClickWithValue={onClickTab}
+                           ref={(ref) => {
+                              if (ref) tabsRef.current[tab.id] = ref;
+                              else delete tabsRef.current[tab.id];
+                           }}
+                           key={tab.id}
                         >
-                           {tab.label ?? tab.id}
-                        </Text>
-                     </Div>
-                  );
-               })}
-            </Div.row>
+                           {componentsState.tabs.tabsWithDots.includes(tab.id) && (
+                              <Div
+                                 position="absolute"
+                                 top={(theme.styles.space - tabDotSize) / 2}
+                                 right={(theme.styles.space - tabDotSize) / 2}
+                                 width={tabDotSize}
+                                 height={tabDotSize}
+                                 backgroundColor={
+                                    style === "box" && selected ? theme.colors.base : theme.colors.primary
+                                 }
+                                 borderRadius={999}
+                                 transition={theme.styles.transition}
+                              />
+                           )}
 
-            {style !== "box" &&
-               !noBottomLine &&
-               (style === "bubble" ? (
-                  <Div
-                     position="absolute"
-                     width={width}
-                     height="100%"
-                     bottom={0}
-                     left={leftSpacing}
-                     backgroundColor={accentColor ?? theme.colors.primary}
-                     borderRadius={readyBorderRadius}
-                     transition={firstRenderPassedRef.current ? theme.styles.transition : "none"}
-                     zIndex={1}
-                  />
-               ) : (
-                  <Div
-                     position="absolute"
-                     width={width}
-                     height={tabBottomLineWidth}
-                     bottom={0}
-                     left={leftSpacing}
-                     backgroundColor={accentColor ?? theme.colors.primary}
-                     transition={firstRenderPassedRef.current ? theme.styles.transition : "none"}
-                     zIndex={2}
-                  />
-               ))}
-         </Div>
+                           <Text
+                              fontWeight={700}
+                              color={
+                                 !selected
+                                    ? theme.colors.textSecondary
+                                    : style === "box" || style === "bubble"
+                                      ? theme.colors.base
+                                      : undefined
+                              }
+                              transition={theme.styles.transition}
+                              whiteSpace="nowrap"
+                           >
+                              {tab.label ?? tab.id}
+                           </Text>
+                        </Div>
+                     );
+                  })}
+               </Div.row>
+
+               {style !== "box" &&
+                  !noBottomLine &&
+                  (style === "bubble" ? (
+                     <Div
+                        position="absolute"
+                        width={width}
+                        height="100%"
+                        bottom={0}
+                        left={leftSpacing}
+                        backgroundColor={accentColor ?? theme.colors.primary}
+                        borderRadius={readyBorderRadius}
+                        transition={firstRenderPassedRef.current ? theme.styles.transition : "none"}
+                        zIndex={1}
+                     />
+                  ) : (
+                     <Div
+                        position="absolute"
+                        width={width}
+                        height={tabBottomLineWidth}
+                        bottom={0}
+                        left={leftSpacing}
+                        backgroundColor={accentColor ?? theme.colors.primary}
+                        transition={firstRenderPassedRef.current ? theme.styles.transition : "none"}
+                        zIndex={2}
+                     />
+                  ))}
+            </Div>
+
+            {rightElement && <Div marginLeft="auto">{rightElement}</Div>}
+         </Div.row>
 
          {children && <Div width="100%">{children}</Div>}
       </Div.column>

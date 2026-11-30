@@ -390,8 +390,8 @@ const TooltipComponent: TooltipComponent = forwardRef(function Tooltip(
          ref={wrapperRef}
       >
          <Div
-            width={childrenWrapperWidth}
-            height={childrenWrapperHeight}
+            width={childrenWrapperWidth !== undefined ? "100%" : undefined}
+            height={childrenWrapperHeight !== undefined ? "100%" : undefined}
             isTabAccessed={isTabAccessed}
             ref={triggerHolderRef}
          >

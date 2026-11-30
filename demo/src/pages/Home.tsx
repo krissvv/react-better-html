@@ -411,6 +411,7 @@ function Home() {
                },
             ]}
             style="borderRadiusTop"
+            rightElement={<Button text="Test" />}
             // style="box"
             // accentColor="red"
          >
