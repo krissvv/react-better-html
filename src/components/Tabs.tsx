@@ -9,7 +9,7 @@ import {
    useRef,
    useState,
 } from "react";
-import { Color, useTheme } from "react-better-core";
+import { AnyOtherString, Color, IconName, useTheme } from "react-better-core";
 
 import { ComponentMarginProps, ComponentPropWithRef } from "../types/components";
 
@@ -18,6 +18,7 @@ import { filterHover } from "../utils/variableFunctions";
 
 import Div from "./Div";
 import Text from "./Text";
+import Icon from "./Icon";
 import { useBetterHtmlContextInternal, usePlugin } from "./BetterHtmlProvider";
 
 const tabBottomLineWidth = 2;
@@ -28,6 +29,13 @@ export type Tab = {
    id: string;
    hidden?: boolean;
    label?: string;
+   icon?: IconName | AnyOtherString;
+   /** Overrides the `iconPosition` prop of the Tabs component. @default Tabs `iconPosition` prop */
+   iconPosition?: "left" | "right";
+   /** @default Same as text color */
+   iconColor?: string;
+   /** @default 16 */
+   iconSize?: number;
 };
 
 export type TabGroup = {
@@ -53,6 +61,8 @@ export type TabsProps = {
    /** @default true */
    keepUrlHistory?: boolean;
    rightElement?: React.ReactNode;
+   /** Applied to all tabs. A tab's own `iconPosition` takes priority. @default "left" */
+   iconPosition?: Tab["iconPosition"];
    /** @default "flex-end" */
    alignTabs?: React.CSSProperties["alignItems"];
    onChange?: (tab: Tab["id"]) => void;
@@ -80,6 +90,7 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
       noBottomLine,
       keepUrlHistory = true,
       rightElement,
+      iconPosition = "left",
       alignTabs = "flex-end",
       onChange,
       children,
@@ -228,6 +239,24 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
                <Div.row position="relative" width="fit-content" gap={tabsGap} zIndex={2}>
                   {readyTabs.map((tab) => {
                      const selected = tab.id === selectedTabId;
+                     const textColor = !selected
+                        ? theme.colors.textSecondary
+                        : style === "box" || style === "bubble"
+                          ? theme.colors.base
+                          : theme.colors.textPrimary;
+                     const tabIconPosition = tab.iconPosition ?? iconPosition;
+                     const iconSize = tab.iconSize ?? 16;
+
+                     const iconComponent = tab.icon ? (
+                        <Div.row height={iconSize} alignItems="center" justifyContent="center">
+                           <Icon
+                              name={tab.icon}
+                              color={tab.iconColor ?? textColor}
+                              size={iconSize}
+                              transition={theme.styles.transition}
+                           />
+                        </Div.row>
+                     ) : undefined;
 
                      return (
                         <Div
@@ -281,20 +310,20 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
                               />
                            )}
 
-                           <Text
-                              fontWeight={700}
-                              color={
-                                 !selected
-                                    ? theme.colors.textSecondary
-                                    : style === "box" || style === "bubble"
-                                      ? theme.colors.base
-                                      : undefined
-                              }
-                              transition={theme.styles.transition}
-                              whiteSpace="nowrap"
-                           >
-                              {tab.label ?? tab.id}
-                           </Text>
+                           <Div.row alignItems="center" gap={theme.styles.gap}>
+                              {tabIconPosition === "left" && iconComponent}
+
+                              <Text
+                                 fontWeight={700}
+                                 color={textColor}
+                                 transition={theme.styles.transition}
+                                 whiteSpace="nowrap"
+                              >
+                                 {tab.label ?? tab.id}
+                              </Text>
+
+                              {tabIconPosition === "right" && iconComponent}
+                           </Div.row>
                         </Div>
                      );
                   })}

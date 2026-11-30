@@ -336,10 +336,13 @@ function Home() {
                {
                   id: "text",
                   label: t((l) => l.sideMenu.text),
+                  icon: "magnifyingGlass",
                },
                {
                   id: "div",
                   label: "Div",
+                  icon: "filter",
+                  iconPosition: "right",
                },
                {
                   id: "loader",
