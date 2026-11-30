@@ -52,5 +52,10 @@
    "allowScripts": {
       "core-js": true,
       "@swc/core": true
+   },
+   "overrides": {
+      "serialize-javascript": "^7.1.4",
+      "uuid": "^11.1.1",
+      "tinypool": "^2.2.0"
    }
 }
