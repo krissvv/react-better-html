@@ -119,10 +119,12 @@ The component requires a `tabs` prop. Every tab is rendered with its `label` (or
 
 - **`tabs`** - array of tabs (see [Tab object](#tab-object))
 - **`style`** - `default`, `borderRadiusTop`, `box` or `bubble`
+- **`direction`** - `horizontal` or `vertical` (defaults to `horizontal`). See [Vertical tabs](#vertical-tabs)
+- **`verticalLinePosition`** - the side of the indicator line when the direction is `vertical` - `left` or `right` (defaults to `left`)
 - **`iconPosition`** - the icon position for all tabs - `left` or `right` (defaults to `left`). A tab's own `iconPosition` takes priority
 - **`tabWidth`** - the width for all tabs (defaults to `fit-content`). A tab's own `width` takes priority
-- **`alignTabs`** - the vertical alignment of the tabs and the `rightElement` (defaults to `flex-end`)
-- **`rightElement`** - an element rendered on the right side of the tabs row (e.g. a button)
+- **`alignTabs`** - the alignment of the tabs and the `rightElement` (defaults to `flex-end` for horizontal and `stretch` for vertical direction)
+- **`rightElement`** - an element rendered on the right side of the tabs row (e.g. a button). With vertical direction it is rendered under the tabs
 - **`accentColor`** - the color of the indicator and the selected tab (defaults to `primary`)
 - **`name`** - the name of the tab group. Required when there is more than one `<Tabs>` on the page
 - **`gap`** - the space between the tabs
@@ -224,6 +226,41 @@ By default every tab is as wide as its content. The width can be set for all tab
 </Tabs>
 
 A tab with `"100%"` width never gets smaller than its content. When the container is smaller than the tabs, the tabs row becomes horizontally scrollable.
+
+### Vertical tabs
+
+With `direction="vertical"` the tabs are rendered in a column and the content is shown on the right side of them. All styles are supported. The indicator line is on the left side of the tabs by default and can be moved to the right side with `verticalLinePosition="right"`. The `borderRadiusTop` style rounds the corners on the opposite side of the line.
+
+```jsx
+import { Tabs, Text } from "react-better-html";
+
+function App() {
+   return (
+      <Tabs
+         // highlight-next-line
+         direction="vertical"
+         style="bubble"
+         tabs={[
+            { id: "profile", label: "Profile", icon: "infoI" },
+            { id: "security", label: "Security", icon: "filter" },
+            { id: "billing", label: "Billing", icon: "magnifyingGlass" },
+         ]}
+      >
+         <Tabs.content tabId="profile">
+            <Text>Profile settings</Text>
+         </Tabs.content>
+         <Tabs.content tabId="security">
+            <Text>Security settings</Text>
+         </Tabs.content>
+         <Tabs.content tabId="billing">
+            <Text>Billing settings</Text>
+         </Tabs.content>
+      </Tabs>
+   );
+}
+```
+
+All tabs have the same width - the width of the widest tab. Use `tabWidth` (e.g. `tabWidth={200}`) to set a fixed width of the tabs column. The labels are aligned to the left.
 
 ### Hidden tabs
 

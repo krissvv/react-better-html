@@ -57,6 +57,10 @@ export type TabsProps = {
    name?: string;
    accentColor?: Color;
    style?: "default" | "borderRadiusTop" | "box" | "bubble";
+   /** @default "horizontal" */
+   direction?: "horizontal" | "vertical";
+   /** @default "left" */
+   verticalLinePosition?: "left" | "right";
    gap?: number;
    borderRadius?: React.CSSProperties["borderRadius"];
    noBottomLine?: boolean;
@@ -67,7 +71,7 @@ export type TabsProps = {
    iconPosition?: Tab["iconPosition"];
    /** Applied to all tabs. A tab's own `width` takes priority. `"100%"` makes the tabs share the available horizontal space equally (with horizontal scroll if they don't fit). @default "fit-content" */
    tabWidth?: Tab["width"];
-   /** @default "flex-end" */
+   /** @default "flex-end" for horizontal and "stretch" for vertical direction */
    alignTabs?: React.CSSProperties["alignItems"];
    onChange?: (tab: Tab["id"]) => void;
    children?: React.ReactNode;
@@ -89,6 +93,8 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
       name,
       accentColor,
       style = "default",
+      direction = "horizontal",
+      verticalLinePosition = "left",
       gap,
       borderRadius,
       noBottomLine,
@@ -96,7 +102,7 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
       rightElement,
       iconPosition = "left",
       tabWidth,
-      alignTabs = "flex-end",
+      alignTabs,
       onChange,
       children,
       ...props
@@ -112,12 +118,15 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
    const firstRenderPassedRef = useRef<boolean>(false);
    const tabsRef = useRef<Record<Tab["id"], HTMLDivElement | null>>({});
 
+   const isVertical = direction === "vertical";
+   const isLineOnLeft = isVertical && verticalLinePosition === "left";
+   const isLineOnRight = isVertical && verticalLinePosition === "right";
    const tabsGap = gap ?? (style === "box" || style === "bubble" ? theme.styles.gap / 2 : 0);
 
    const readyTabs = useMemo(() => tabs.filter((tab) => !tab.hidden), [tabs]);
    const hasFullWidthTabs = useMemo(
-      () => readyTabs.some((tab) => (tab.width ?? tabWidth) === "100%"),
-      [readyTabs, tabWidth],
+      () => !isVertical && readyTabs.some((tab) => (tab.width ?? tabWidth) === "100%"),
+      [isVertical, readyTabs, tabWidth],
    );
 
    const [selectedTabId, setSelectedTabId] = useState<Tab["id"]>(() => {
@@ -137,8 +146,8 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
       return selectedTabId.id;
    });
    const [rerenderState, setRerenderState] = useState<number>(0);
-   const [width, setWidth] = useState<number>(0);
-   const [leftSpacing, setLeftSpacing] = useState<number>(0);
+   const [indicatorSize, setIndicatorSize] = useState<number>(0);
+   const [indicatorOffset, setIndicatorOffset] = useState<number>(0);
 
    const onClickTab = useCallback(
       (tabId: Tab["id"]) => {
@@ -214,23 +223,24 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
    }, []);
 
    useLayoutEffect(() => {
-      let left = 0;
-      let width = 0;
+      let offset = 0;
+      let size = 0;
 
       for (const tab of readyTabs) {
-         const currentTabWidth = tabsRef.current[tab.id]?.getBoundingClientRect().width ?? 0;
+         const tabRect = tabsRef.current[tab.id]?.getBoundingClientRect();
+         const currentTabSize = (isVertical ? tabRect?.height : tabRect?.width) ?? 0;
 
          if (tab.id === selectedTabId) {
-            width = currentTabWidth;
+            size = currentTabSize;
             break;
          }
 
-         left += currentTabWidth + tabsGap;
+         offset += currentTabSize + tabsGap;
       }
 
-      setWidth(width);
-      setLeftSpacing(left);
-   }, [rerenderState, selectedTabId, readyTabs, tabsGap]);
+      setIndicatorSize(size);
+      setIndicatorOffset(offset);
+   }, [rerenderState, selectedTabId, readyTabs, tabsGap, isVertical]);
 
    useEffect(() => {
       if (typeof ResizeObserver === "undefined") return;
@@ -257,10 +267,18 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
    }, [selectedTabId, onClickTab]);
 
    const readyBorderRadius = borderRadius ?? (style === "bubble" ? theme.styles.borderRadius : undefined);
+   const indicatorTransition = firstRenderPassedRef.current ? theme.styles.transition : "none";
 
    return (
-      <Div.column width="100%" gap={theme.styles.space} {...props}>
-         <Div.row width="100%" alignItems={alignTabs} gap={theme.styles.space} userSelect="none">
+      <Div.row width="100%" gap={theme.styles.space} invertFlexDirection={!isVertical} {...props}>
+         <Div.row
+            width={isVertical ? "fit-content" : "100%"}
+            alignItems={alignTabs ?? (isVertical ? "stretch" : "flex-end")}
+            flexShrink={isVertical ? 0 : undefined}
+            gap={theme.styles.space}
+            userSelect="none"
+            invertFlexDirection={isVertical}
+         >
             <Div
                position="relative"
                className="react-better-html-no-scrollbar"
@@ -270,10 +288,11 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
             >
                <Div.row
                   position="relative"
-                  width="fit-content"
+                  width={isVertical ? undefined : "fit-content"}
                   minWidth={hasFullWidthTabs ? "100%" : undefined}
                   gap={tabsGap}
                   zIndex={2}
+                  invertFlexDirection={isVertical}
                >
                   {readyTabs.map((tab) => {
                      const selected = tab.id === selectedTabId;
@@ -285,7 +304,7 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
                      const tabIconPosition = tab.iconPosition ?? iconPosition;
                      const iconSize = tab.iconSize ?? 16;
                      const readyTabWidth = tab.width ?? tabWidth;
-                     const isFullWidth = readyTabWidth === "100%";
+                     const isFullWidth = !isVertical && readyTabWidth === "100%";
 
                      const iconComponent = tab.icon ? (
                         <Div.row height={iconSize} alignItems="center" justifyContent="center">
@@ -303,7 +322,9 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
                            className={`react-better-html-tabs-tab${selected ? " react-better-html-tabs-tab-selected" : ""}`}
                            position="relative"
                            flex={isFullWidth ? "1 1 0" : undefined}
-                           width={isFullWidth ? undefined : (readyTabWidth ?? "fit-content")}
+                           width={
+                              isFullWidth ? undefined : isVertical ? readyTabWidth : (readyTabWidth ?? "fit-content")
+                           }
                            minWidth={isFullWidth ? "max-content" : undefined}
                            flexShrink={isFullWidth ? undefined : 0}
                            backgroundColor={
@@ -317,8 +338,18 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
                            }
                            backgroundColorHover={style === "bubble" ? theme.colors.textPrimary + "20" : undefined}
                            borderRadius={readyBorderRadius ?? (style === "box" ? theme.styles.borderRadius : undefined)}
-                           borderTopLeftRadius={style === "borderRadiusTop" ? theme.styles.borderRadius : undefined}
-                           borderTopRightRadius={style === "borderRadiusTop" ? theme.styles.borderRadius : undefined}
+                           borderTopLeftRadius={
+                              style === "borderRadiusTop" && !isLineOnLeft ? theme.styles.borderRadius : undefined
+                           }
+                           borderTopRightRadius={
+                              style === "borderRadiusTop" && !isLineOnRight ? theme.styles.borderRadius : undefined
+                           }
+                           borderBottomLeftRadius={
+                              style === "borderRadiusTop" && isLineOnRight ? theme.styles.borderRadius : undefined
+                           }
+                           borderBottomRightRadius={
+                              style === "borderRadiusTop" && isLineOnLeft ? theme.styles.borderRadius : undefined
+                           }
                            border={
                               style === "box"
                                  ? `${theme.styles.borderWidth}px solid ${selected ? "transparent" : theme.colors.border}`
@@ -353,7 +384,11 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
                               />
                            )}
 
-                           <Div.row alignItems="center" justifyContent="center" gap={theme.styles.gap}>
+                           <Div.row
+                              alignItems="center"
+                              justifyContent={isVertical ? "flex-start" : "center"}
+                              gap={theme.styles.gap}
+                           >
                               {tabIconPosition === "left" && iconComponent}
 
                               <Text
@@ -377,34 +412,41 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
                   (style === "bubble" ? (
                      <Div
                         position="absolute"
-                        width={width}
-                        height="100%"
-                        bottom={0}
-                        left={leftSpacing}
+                        width={isVertical ? "100%" : indicatorSize}
+                        height={isVertical ? indicatorSize : "100%"}
+                        top={isVertical ? indicatorOffset : undefined}
+                        bottom={isVertical ? undefined : 0}
+                        left={isVertical ? 0 : indicatorOffset}
                         backgroundColor={accentColor ?? theme.colors.primary}
                         borderRadius={readyBorderRadius}
-                        transition={firstRenderPassedRef.current ? theme.styles.transition : "none"}
+                        transition={indicatorTransition}
                         zIndex={1}
                      />
                   ) : (
                      <Div
                         position="absolute"
-                        width={width}
-                        height={tabBottomLineWidth}
-                        bottom={0}
-                        left={leftSpacing}
+                        width={isVertical ? tabBottomLineWidth : indicatorSize}
+                        height={isVertical ? indicatorSize : tabBottomLineWidth}
+                        top={isVertical ? indicatorOffset : undefined}
+                        right={isLineOnRight ? 0 : undefined}
+                        bottom={isVertical ? undefined : 0}
+                        left={isVertical ? (isLineOnLeft ? 0 : undefined) : indicatorOffset}
                         backgroundColor={accentColor ?? theme.colors.primary}
-                        transition={firstRenderPassedRef.current ? theme.styles.transition : "none"}
+                        transition={indicatorTransition}
                         zIndex={2}
                      />
                   ))}
             </Div>
 
-            {rightElement && <Div marginLeft="auto">{rightElement}</Div>}
+            {rightElement && <Div marginLeft={isVertical ? undefined : "auto"}>{rightElement}</Div>}
          </Div.row>
 
-         {children && <Div width="100%">{children}</Div>}
-      </Div.column>
+         {children && (
+            <Div width={isVertical ? undefined : "100%"} flex={isVertical ? 1 : undefined} minWidth={0}>
+               {children}
+            </Div>
+         )}
+      </Div.row>
    );
 }) as any;
 

@@ -280,6 +280,8 @@ function Home() {
    const [withHiddenTab, setWithHiddenTab] = useBooleanState();
    const [bigHeight, setBigHeight] = useBooleanState();
 
+   const [isTabsVertical, setIsTabsVertical] = useBooleanState();
+
    const form = useForm({
       defaultValues: {
          name: "",
@@ -821,13 +823,25 @@ function Home() {
 
             <Tabs.content tabId="tabs">
                <Div.column gap={theme.styles.space}>
-                  <Tabs tabs={testTabs} name="test" />
+                  <Button text="Toggle" onClick={setIsTabsVertical.toggle} />
 
-                  <Tabs tabs={testTabs} name="test" style="box" />
+                  <Tabs tabs={testTabs} name="test" direction={isTabsVertical ? "vertical" : undefined} />
 
-                  <Tabs tabs={testTabs} name="test" style="borderRadiusTop" />
+                  <Tabs tabs={testTabs} name="test" style="box" direction={isTabsVertical ? "vertical" : undefined} />
 
-                  <Tabs tabs={testTabs} name="test" style="bubble" />
+                  <Tabs
+                     tabs={testTabs}
+                     name="test"
+                     style="borderRadiusTop"
+                     direction={isTabsVertical ? "vertical" : undefined}
+                  />
+
+                  <Tabs
+                     tabs={testTabs}
+                     name="test"
+                     style="bubble"
+                     direction={isTabsVertical ? "vertical" : undefined}
+                  />
 
                   <Div.box width="fit-content" borderRadius={999} padding={theme.styles.gap / 2}>
                      <Tabs tabs={testTabs} name="test" style="bubble" borderRadius={999} />
