@@ -106,6 +106,8 @@ The Table component accepts the following props:
 - **`withStickyHeader`** - whether to make the header stick to the top when scrolling
 - **`noDataItemsMessage`** - message to display when there's no data (defaults to `No data available`)
 - **`getRowStyle`** - function that returns style props for a specific row
+- **`borderRadius`** - the border radius of the table in pixels (defaults to `theme.styles.borderRadius * 2`)
+- **`borderTopLeftRadius`**, **`borderTopRightRadius`**, **`borderBottomLeftRadius`**, **`borderBottomRightRadius`** - the border radius of a single corner in pixels (defaults to `borderRadius`)
 - **`containsOverflowComponents`** - set it when cells contain elements that need to overflow the table (dropdowns, tooltips, ...)
 - **`onClickRow`** - callback function when a row is clicked
 - **`onClickAllCheckboxes`** - callback function when the header checkbox is clicked. Receives the new `checked` state
@@ -363,10 +365,7 @@ function App() {
                keyName: "name"
             }
          ]}
-         data={[
-            { name: "John Doe" },
-            { name: "Jane Smith" }
-         ]}
+         data={[{ name: "John Doe" }, { name: "Jane Smith" }]}
          // highlight-next-line
          onClickAllCheckboxes={(checked) => console.log("All checked:", checked)}
       />

@@ -34,6 +34,20 @@ import Pagination from "./Pagination";
 const defaultImageWidth = 160;
 const maximumVisiblePages = 11;
 
+type TableCornersRadius = Record<"topLeft" | "topRight" | "bottomLeft" | "bottomRight", number>;
+
+const getInnerRadius = (
+   props: {
+      theme: Theme;
+      cornersRadius: TableCornersRadius;
+      containsOverflowComponents?: boolean;
+   },
+   corner: keyof TableCornersRadius,
+) =>
+   props.containsOverflowComponents
+      ? `${Math.max(props.cornersRadius[corner] - props.theme.styles.borderWidth, 0)}px`
+      : undefined;
+
 const TableStyledComponent = styled.table.withConfig({
    shouldForwardProp: (prop) =>
       ![
@@ -44,6 +58,7 @@ const TableStyledComponent = styled.table.withConfig({
          "theme",
          "containsOverflowComponents",
          "withFooter",
+         "cornersRadius",
       ].includes(prop),
 })<{
    isStriped?: boolean;
@@ -53,6 +68,7 @@ const TableStyledComponent = styled.table.withConfig({
    theme: Theme;
    containsOverflowComponents?: boolean;
    withFooter?: boolean;
+   cornersRadius: TableCornersRadius;
 }>`
    width: 100%;
    border-collapse: collapse;
@@ -60,81 +76,48 @@ const TableStyledComponent = styled.table.withConfig({
 
    thead {
       tr:first-child {
-         border-top-left-radius: ${(props) =>
-            props.containsOverflowComponents
-               ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-               : undefined};
-         border-top-right-radius: ${(props) =>
-            props.containsOverflowComponents
-               ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-               : undefined};
+         border-top-left-radius: ${(props) => getInnerRadius(props, "topLeft")};
+         border-top-right-radius: ${(props) => getInnerRadius(props, "topRight")};
 
          th:first-child {
-            border-top-left-radius: ${(props) =>
-               props.containsOverflowComponents
-                  ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-                  : undefined};
+            border-top-left-radius: ${(props) => getInnerRadius(props, "topLeft")};
          }
 
          th:last-child {
-            border-top-right-radius: ${(props) =>
-               props.containsOverflowComponents
-                  ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-                  : undefined};
+            border-top-right-radius: ${(props) => getInnerRadius(props, "topRight")};
          }
       }
    }
 
    tbody {
       tr:last-child {
-         border-bottom-left-radius: ${(props) =>
-            props.containsOverflowComponents && !props.withFooter
-               ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-               : undefined};
+         border-bottom-left-radius: ${(props) => (!props.withFooter ? getInnerRadius(props, "bottomLeft") : undefined)};
          border-bottom-right-radius: ${(props) =>
-            props.containsOverflowComponents && !props.withFooter
-               ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-               : undefined};
+            !props.withFooter ? getInnerRadius(props, "bottomRight") : undefined};
 
          td:first-child {
             border-bottom-left-radius: ${(props) =>
-               props.containsOverflowComponents && !props.withFooter
-                  ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-                  : undefined};
+               !props.withFooter ? getInnerRadius(props, "bottomLeft") : undefined};
          }
 
          td:last-child {
             border-bottom-right-radius: ${(props) =>
-               props.containsOverflowComponents && !props.withFooter
-                  ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-                  : undefined};
+               !props.withFooter ? getInnerRadius(props, "bottomRight") : undefined};
          }
       }
    }
 
    tfoot {
       tr:last-child {
-         border-bottom-left-radius: ${(props) =>
-            props.containsOverflowComponents
-               ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-               : undefined};
-         border-bottom-right-radius: ${(props) =>
-            props.containsOverflowComponents
-               ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-               : undefined};
+         border-bottom-left-radius: ${(props) => getInnerRadius(props, "bottomLeft")};
+         border-bottom-right-radius: ${(props) => getInnerRadius(props, "bottomRight")};
 
          td:first-child {
-            border-bottom-left-radius: ${(props) =>
-               props.containsOverflowComponents
-                  ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-                  : undefined};
+            border-bottom-left-radius: ${(props) => getInnerRadius(props, "bottomLeft")};
          }
 
          td:last-child {
-            border-bottom-right-radius: ${(props) =>
-               props.containsOverflowComponents
-                  ? `${props.theme.styles.borderRadius * 2 - props.theme.styles.borderWidth}px`
-                  : undefined};
+            border-bottom-right-radius: ${(props) => getInnerRadius(props, "bottomRight")};
          }
       }
    }
@@ -375,6 +358,12 @@ export type TableProps<DataItem> = {
     * @default 7200000 (2 hours)
     */
    memoizeFiltersLifespan?: number;
+   /** @default theme.styles.borderRadius * 2 */
+   borderRadius?: number;
+   borderTopLeftRadius?: number;
+   borderTopRightRadius?: number;
+   borderBottomLeftRadius?: number;
+   borderBottomRightRadius?: number;
    getRowStyle?: (item: DataItem, index: number) => ComponentStyle;
    onClickRow?: (item: DataItem, index: number) => void;
    onClickAllCheckboxes?: (checked: boolean) => void;
@@ -411,6 +400,11 @@ const TableComponent: TableComponentType = forwardRef(function Table<DataItem>(
       defaultFilterData,
       memoizeFilters,
       memoizeFiltersLifespan = 7200000,
+      borderRadius,
+      borderTopLeftRadius,
+      borderTopRightRadius,
+      borderBottomLeftRadius,
+      borderBottomRightRadius,
       getRowStyle,
       onClickRow,
       onClickAllCheckboxes,
@@ -852,6 +846,17 @@ const TableComponent: TableComponentType = forwardRef(function Table<DataItem>(
    );
    const onClickDeselectAllFilterListItems = useCallback(() => setFilterListSelectedItems([]), []);
 
+   const readyBorderRadius = borderRadius ?? theme.styles.borderRadius * 2;
+   const cornersRadius = useMemo<TableCornersRadius>(
+      () => ({
+         topLeft: borderTopLeftRadius ?? readyBorderRadius,
+         topRight: borderTopRightRadius ?? readyBorderRadius,
+         bottomLeft: borderBottomLeftRadius ?? readyBorderRadius,
+         bottomRight: borderBottomRightRadius ?? readyBorderRadius,
+      }),
+      [readyBorderRadius, borderTopLeftRadius, borderTopRightRadius, borderBottomLeftRadius, borderBottomRightRadius],
+   );
+
    useEffect(() => {
       onChangePage?.(currentPage);
    }, [onChangePage, currentPage]);
@@ -890,7 +895,10 @@ const TableComponent: TableComponentType = forwardRef(function Table<DataItem>(
       <>
          <Div
             border={`${theme.styles.borderWidth}px solid ${theme.colors.border}`}
-            borderRadius={theme.styles.borderRadius * 2}
+            borderTopLeftRadius={cornersRadius.topLeft}
+            borderTopRightRadius={cornersRadius.topRight}
+            borderBottomLeftRadius={cornersRadius.bottomLeft}
+            borderBottomRightRadius={cornersRadius.bottomRight}
             overflow={!containsOverflowComponents ? "auto" : undefined}
             {...props}
             ref={wrapperComponentRef}
@@ -903,6 +911,7 @@ const TableComponent: TableComponentType = forwardRef(function Table<DataItem>(
                theme={theme}
                containsOverflowComponents={containsOverflowComponents}
                withFooter={withFooter}
+               cornersRadius={cornersRadius}
             >
                <thead>
                   <tr className="isHeader">
