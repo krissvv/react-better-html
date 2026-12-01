@@ -130,6 +130,7 @@ The component requires a `tabs` prop. Every tab is rendered with its `label` (or
 - **`accentColor`** - the color of the indicator and the selected tab (defaults to `primary`)
 - **`name`** - the name of the tab group. Required when there is more than one `<Tabs>` on the page
 - **`gap`** - the space between the tabs
+- **`contentGap`** - the space between the tabs and the content (defaults to `theme.styles.space`)
 - **`borderRadius`** - the border radius of the tabs
 - **`noBottomLine`** - hides the indicator line
 - **`onChange`** - called with the `id` of the newly selected tab (also called on mount)
@@ -245,7 +246,7 @@ function App() {
          tabs={[
             { id: "profile", label: "Profile", icon: "infoI" },
             { id: "security", label: "Security", icon: "filter" },
-            { id: "billing", label: "Billing", icon: "magnifyingGlass" },
+            { id: "billing", label: "Billing", icon: "magnifyingGlass" }
          ]}
       >
          <Tabs.content tabId="profile">

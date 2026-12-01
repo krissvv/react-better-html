@@ -59,6 +59,7 @@ export type TabsProps = {
    /** @default "left" */
    verticalLinePosition?: "left" | "right";
    gap?: number;
+   contentGap?: number;
    borderRadius?: React.CSSProperties["borderRadius"];
    noBottomLine?: boolean;
    /** @default true */
@@ -94,6 +95,7 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
       direction = "horizontal",
       verticalLinePosition = "left",
       gap,
+      contentGap,
       borderRadius,
       noBottomLine,
       keepUrlHistory = true,
@@ -270,7 +272,13 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
    const indicatorTransition = firstRenderPassedRef.current ? theme.styles.transition : "none";
 
    return (
-      <Div.row width={width} height={height} gap={theme.styles.space} invertFlexDirection={!isVertical} {...props}>
+      <Div.row
+         width={width}
+         height={height}
+         gap={contentGap ?? theme.styles.space}
+         invertFlexDirection={!isVertical}
+         {...props}
+      >
          <Div.row
             width={isVertical ? "fit-content" : "100%"}
             alignItems={alignTabs ?? (isVertical ? "stretch" : "flex-end")}
