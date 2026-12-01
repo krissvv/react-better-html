@@ -334,6 +334,7 @@ const MenuItemTypeItem = memo(function MenuItemTypeItem({
                      backgroundColor={readyBackgroundColor}
                      location={location}
                      onClick={onClick}
+                     index={index}
                      key={getItemKey(child, index)}
                   />
                ))}
@@ -374,20 +375,20 @@ const MenuItemTypeItem = memo(function MenuItemTypeItem({
 
 type MenuItemTypeDividerProps = {
    item: Extract<SideMenuItem, { type: "divider" }>;
+   index: number;
 };
 
-const MenuItemTypeDivider = memo(function MenuItemTypeDivider({ item }: MenuItemTypeDividerProps) {
+const MenuItemTypeDivider = memo(function MenuItemTypeDivider({ item, index }: MenuItemTypeDividerProps) {
    const theme = useTheme();
    const { sideMenuIsCollapsed } = useBetterHtmlContextInternal();
-   const { items } = useSideMenuContext();
 
    const isCollapsed = sideMenuIsCollapsed && !item.shortText;
-   const isFirst = items[0]?.type === item.type && items[0]?.text === item.text;
+   const isFirst = index === 0;
 
    return (
       <Div.row
          maxHeight={!isCollapsed ? 30 : theme.styles.gap + 1}
-         paddingTop={!isCollapsed ? theme.styles.space : theme.styles.gap}
+         paddingTop={isFirst ? 0 : !isCollapsed ? theme.styles.space : theme.styles.gap}
          paddingInline={theme.styles.gap}
          overflow="hidden"
          transition={`max-height ${theme.styles.transition}, padding-top ${theme.styles.transition}`}
@@ -417,16 +418,17 @@ type MenuItemComponentProps = {
    activeItemColor?: string;
    hoverItemColor?: string;
    location: Location;
+   index: number;
    onClick?: () => void;
 };
 
-const MenuItemComponent = memo(function MenuItemComponent({ item, ...props }: MenuItemComponentProps) {
+const MenuItemComponent = memo(function MenuItemComponent({ item, index, ...props }: MenuItemComponentProps) {
    return (
       <Div width="100%">
          {item.type === "item" ? (
             <MenuItemTypeItem item={item} {...props} />
          ) : item.type === "divider" ? (
-            <MenuItemTypeDivider item={item} />
+            <MenuItemTypeDivider item={item} index={index} />
          ) : undefined}
       </Div>
    );
@@ -578,6 +580,7 @@ const SideMenuComponent: SideMenuComponentType = function SideMenu({
                   hoverItemColor={hoverItemColor}
                   location={location}
                   onClick={onClickXButton}
+                  index={index}
                   key={getItemKey(item, index)}
                />
             ))}
@@ -609,6 +612,7 @@ const SideMenuComponent: SideMenuComponentType = function SideMenu({
                hoverItemColor={hoverItemColor}
                location={location}
                onClick={onClickXButton}
+               index={index}
                key={getItemKey(item, index)}
             />
          ))}
