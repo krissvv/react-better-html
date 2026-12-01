@@ -122,6 +122,8 @@ The component requires a `tabs` prop. Every tab is rendered with its `label` (or
 - **`direction`** - `horizontal` or `vertical` (defaults to `horizontal`). See [Vertical tabs](#vertical-tabs)
 - **`verticalLinePosition`** - the side of the indicator line when the direction is `vertical` - `left` or `right` (defaults to `left`)
 - **`iconPosition`** - the icon position for all tabs - `left` or `right` (defaults to `left`). A tab's own `iconPosition` takes priority
+- **`width`** - the width of the whole component (defaults to `100%`)
+- **`height`** - the height of the whole component (defaults to `auto`). When set, the tabs and the content scroll inside of it
 - **`tabWidth`** - the width for all tabs (defaults to `fit-content`). A tab's own `width` takes priority
 - **`alignTabs`** - the alignment of the tabs and the `rightElement` (defaults to `flex-end` for horizontal and `stretch` for vertical direction)
 - **`rightElement`** - an element rendered on the right side of the tabs row (e.g. a button). With vertical direction it is rendered under the tabs
@@ -258,6 +260,19 @@ function App() {
       </Tabs>
    );
 }
+```
+
+By default the component is as high as its content. Set the `height` prop to limit it - the tabs column and the content then scroll inside of it.
+
+```jsx
+<Tabs
+   direction="vertical"
+   // highlight-next-line
+   height={400}
+   tabs={tabs}
+>
+   ...
+</Tabs>
 ```
 
 All tabs have the same width - the width of the widest tab. Use `tabWidth` (e.g. `tabWidth={200}`) to set a fixed width of the tabs column. The labels are aligned to the left.

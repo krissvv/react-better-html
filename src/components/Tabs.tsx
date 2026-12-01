@@ -30,13 +30,10 @@ export type Tab = {
    hidden?: boolean;
    label?: string;
    icon?: IconName | AnyOtherString;
-   /** Overrides the `iconPosition` prop of the Tabs component. @default Tabs `iconPosition` prop */
    iconPosition?: "left" | "right";
-   /** @default Same as text color */
    iconColor?: string;
    /** @default 16 */
    iconSize?: number;
-   /** Overrides the `tabWidth` prop of the Tabs component. `"100%"` makes the tab share the available horizontal space equally with the other `"100%"` tabs. @default Tabs `tabWidth` prop */
    width?: React.CSSProperties["width"];
 };
 
@@ -67,10 +64,11 @@ export type TabsProps = {
    /** @default true */
    keepUrlHistory?: boolean;
    rightElement?: React.ReactNode;
-   /** Applied to all tabs. A tab's own `iconPosition` takes priority. @default "left" */
    iconPosition?: Tab["iconPosition"];
-   /** Applied to all tabs. A tab's own `width` takes priority. `"100%"` makes the tabs share the available horizontal space equally (with horizontal scroll if they don't fit). @default "fit-content" */
    tabWidth?: Tab["width"];
+   /** @default "100%" */
+   width?: React.CSSProperties["width"];
+   height?: React.CSSProperties["height"];
    /** @default "flex-end" for horizontal and "stretch" for vertical direction */
    alignTabs?: React.CSSProperties["alignItems"];
    onChange?: (tab: Tab["id"]) => void;
@@ -102,6 +100,8 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
       rightElement,
       iconPosition = "left",
       tabWidth,
+      width = "100%",
+      height,
       alignTabs,
       onChange,
       children,
@@ -270,11 +270,12 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
    const indicatorTransition = firstRenderPassedRef.current ? theme.styles.transition : "none";
 
    return (
-      <Div.row width="100%" gap={theme.styles.space} invertFlexDirection={!isVertical} {...props}>
+      <Div.row width={width} height={height} gap={theme.styles.space} invertFlexDirection={!isVertical} {...props}>
          <Div.row
             width={isVertical ? "fit-content" : "100%"}
             alignItems={alignTabs ?? (isVertical ? "stretch" : "flex-end")}
-            flexShrink={isVertical ? 0 : undefined}
+            flexShrink={0}
+            minHeight={isVertical ? 0 : undefined}
             gap={theme.styles.space}
             userSelect="none"
             invertFlexDirection={isVertical}
@@ -442,7 +443,13 @@ const TabsComponent: TabsComponent = forwardRef(function Tabs(
          </Div.row>
 
          {children && (
-            <Div width={isVertical ? undefined : "100%"} flex={isVertical ? 1 : undefined} minWidth={0}>
+            <Div
+               width={isVertical ? undefined : "100%"}
+               flex={isVertical || height !== undefined ? 1 : undefined}
+               minWidth={0}
+               minHeight={0}
+               overflowY={height !== undefined ? "auto" : undefined}
+            >
                {children}
             </Div>
          )}
