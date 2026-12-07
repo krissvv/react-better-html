@@ -80,6 +80,25 @@ const betterHtmlContext = createContext<BetterHtmlInternalConfig | undefined>(un
 export let externalBetterCoreContextValue: BetterCoreConfig | undefined;
 export let externalBetterHtmlContextValue: BetterHtmlInternalConfig | undefined;
 
+type RegisteredI18nConfig = {
+   defaultLanguage: Language;
+   languages: Record<Language, LanguageData<object>>;
+};
+
+let registeredI18nConfig: RegisteredI18nConfig | undefined;
+
+export const resolveInitialLanguage = (config: RegisteredI18nConfig): Language => {
+   const cachedLanguage = localStorage.getItem("language");
+
+   return cachedLanguage && Object.keys(config.languages).includes(cachedLanguage)
+      ? cachedLanguage
+      : config.defaultLanguage;
+};
+
+export const registerI18nConfig = (config: RegisteredI18nConfig) => {
+   registeredI18nConfig = config;
+};
+
 export const useBetterHtmlContext = (): BetterHtmlConfig & BetterCoreConfig => {
    const coreContext = useBetterCoreContext();
    const context = useContext(betterHtmlContext);
@@ -203,8 +222,12 @@ function BetterHtmlProviderInternal({ config, plugins, children }: BetterHtmlPro
 
    const [alerts, setAlerts] = useState<Alert[]>([]);
 
-   const [language, setLanguage] = useState<Language>(localStorage.getItem("language") ?? "");
-   const [languages, setLanguages] = useState<Record<Language, LanguageData<object>>>({});
+   const [language, setLanguage] = useState<Language>(() =>
+      registeredI18nConfig ? resolveInitialLanguage(registeredI18nConfig) : (localStorage.getItem("language") ?? ""),
+   );
+   const [languages, setLanguages] = useState<Record<Language, LanguageData<object>>>(
+      () => registeredI18nConfig?.languages ?? {},
+   );
 
    const [sideMenuIsCollapsed, setSideMenuIsCollapsed] = useBooleanState();
    const [sideMenuIsOpenMobile, setSideMenuIsOpenMobile] = useBooleanState();

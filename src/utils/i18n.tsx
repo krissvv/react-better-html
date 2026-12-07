@@ -2,7 +2,12 @@ import { Fragment } from "react";
 
 import { Language, LanguageData } from "../types/i18n";
 
-import { externalBetterHtmlContextValue, useBetterHtmlContext } from "../components/BetterHtmlProvider";
+import {
+   externalBetterHtmlContextValue,
+   registerI18nConfig,
+   resolveInitialLanguage,
+   useBetterHtmlContext,
+} from "../components/BetterHtmlProvider";
 
 export const missingTranslation = "MISSING_TRANSLATION";
 
@@ -10,17 +15,14 @@ export function generateI18n<Words extends object & { templates: Record<string, 
    defaultLanguage: Language;
    languages: Record<Language, LanguageData<Words>>;
 }) {
-   setTimeout(() => {
-      externalBetterHtmlContextValue?.setLanguages(config.languages);
+   registerI18nConfig(config);
 
-      const cachedLanguage = localStorage.getItem("language");
-      const language =
-         !cachedLanguage || !Object.keys(config.languages).includes(cachedLanguage)
-            ? config.defaultLanguage
-            : cachedLanguage;
-
-      setLanguage(language);
-   }, 1);
+   if (externalBetterHtmlContextValue) {
+      externalBetterHtmlContextValue.setLanguages(config.languages);
+      setLanguage(resolveInitialLanguage(config));
+   } else {
+      localStorage.setItem("language", resolveInitialLanguage(config));
+   }
 
    function setLanguage(language: Language) {
       externalBetterHtmlContextValue?.setLanguage(language);
