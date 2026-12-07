@@ -229,7 +229,7 @@ function BetterHtmlProviderInternal({ config, plugins, children }: BetterHtmlPro
       () => registeredI18nConfig?.languages ?? {},
    );
 
-   const [sideMenuIsCollapsed, setSideMenuIsCollapsed] = useBooleanState();
+   const [sideMenuIsCollapsed, setSideMenuIsCollapsed] = useBooleanState(config?.sideMenuIsCollapsed);
    const [sideMenuIsOpenMobile, setSideMenuIsOpenMobile] = useBooleanState();
 
    const [tabGroups, setTabGroups] = useState<TabGroup[]>([]);
