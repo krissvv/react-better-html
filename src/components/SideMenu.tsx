@@ -708,6 +708,7 @@ const SideMenuComponent: SideMenuComponentType = function SideMenu({
                                        opacity={!isCollapsed ? 1 : 0}
                                        transition={theme.styles.transition}
                                        userSelect="none"
+                                       pointerEvents={isCollapsed ? "none" : undefined}
                                     >
                                        {logoText}
                                     </Text>
